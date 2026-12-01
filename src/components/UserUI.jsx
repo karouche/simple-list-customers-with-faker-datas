@@ -5,54 +5,60 @@ import Card from 'react-bootstrap/Card'
 import TableUI from './TableUI'
 import Button from 'react-bootstrap/Button'
  
-import { PRODUCTS_URL, MAPBOXGL_ACCESSTOKEN } from './helpers'
-
-import Map, { NavigationControl } from 'react-map-gl'
-import maplibregl from 'maplibre-gl'
-import 'maplibre-gl/dist/maplibre-gl.css'
+import { PRODUCTS_URL, USER_URL } from './helpers'
+import CustomerMap from './CustomerMap'
 
  
 class UserUI extends Component {
 
     constructor(props) {        
         super(props);     
-        this.address = this.props.location.state.address; 
-        this.viewport =  {
-            latitude: Number(this.address.latitude),
-            longitude: Number(this.address.longitude),
-            zoom: 3            
-        };
         this.state = {
-            user : props.location.state, 
-            products:[], 
-            viewport : this.viewport
+            user: props.location.state || null,
+            userError: '',
+            products: [],
+            productsError: ''
         }                
     }
         
-    setViewport = (viewport) => {
-        this.setState({viewport});
-    }
-
-    componentDidMount() {                       
-        const address = this.props.location.state.address;        
-        const viewport =  {
-            latitude: Number(address.latitude),
-            longitude: Number(address.longitude),
-            zoom: 3            
-        }            
+    componentDidMount() {
+        if (!this.state.user) {
+            axios.get(`${USER_URL}/${encodeURIComponent(this.props.match.params.id)}`)
+                .then(res => this.setState({user: res.data}))
+                .catch(() => this.setState({userError: 'Customer could not be loaded.'}));
+        }
         axios.get(PRODUCTS_URL+`/?userId=${this.props.match.params.id}`)
         .then(res => {                
               const products = res.data;  
-              this.setState({products, viewport});                             
+              this.setState({products});
         })
+        .catch(() => this.setState({productsError: 'Products could not be loaded.'}));
     }
 
     back= () => {
         this.props.history.push('/users')
     }
 
-    render () { 
- 
+    render () {
+        const { user, userError, productsError } = this.state;
+        if (!user) {
+            return (
+                <div>
+                    <Button className="back" onClick={this.back}> Back </Button>
+                    <div className="text-center" role={userError ? 'alert' : 'status'}>
+                        {userError || 'Loading customer...'}
+                    </div>
+                </div>
+            );
+        }
+        const address = user.address || {};
+        const hasCoordinates = address.latitude != null && address.longitude != null &&
+            String(address.latitude).trim() !== '' && String(address.longitude).trim() !== '';
+        const latitude = Number(address.latitude);
+        const longitude = Number(address.longitude);
+        const validCoordinates = hasCoordinates && Number.isFinite(latitude) &&
+            Number.isFinite(longitude) && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180;
+
         return (
             <div>       
                 <Button className="back" onClick={this.back}> Back </Button>    
@@ -64,7 +70,7 @@ class UserUI extends Component {
                             <Card.Title>{this.state.user.firstname} { } {this.state.user.lastname}</Card.Title>
                             <Card.Subtitle>{this.state.user.job}</Card.Subtitle>
                             <Card.Body>
-                                <p className="custom-infos-user">                                                 
+                                <div className="custom-infos-user">
                                     <p className="company">
                                         Company : {this.state.user.company}
                                     </p>
@@ -91,7 +97,7 @@ class UserUI extends Component {
                                             <i className="fa facebook"/>
                                         </span>                                                                                                            
                                     </p> 
-                                </p> 
+                                </div>
                             </Card.Body>
                         </Card>
                     </div>
@@ -106,22 +112,17 @@ class UserUI extends Component {
                                 <p>{this.state.user.address.streetName}, {this.state.user.address.city} {this.state.user.address.zip}</p>
                             } 
                         </div>
-                        <div className="map">                        
-                            <Map mapLib={maplibregl} 
-                                initialViewState={{
-                                    longitude: this.state.viewport.longitude,
-                                    latitude: this.state.viewport.latitude,
-                                    zoom: this.state.viewport.zoom
-                                }}
-                                style={{width: "100%", height: " calc(100vh - 77px)"}}
-                                mapStyle={`https://api.maptiler.com/maps/streets/style.json?key=${MAPBOXGL_ACCESSTOKEN}`}
-                            >
-                                <NavigationControl position="top-left" />
-                            </Map>
+                        <div className="map">
+                            {!validCoordinates ? (
+                                <p role="status">No valid coordinates are available for this customer.</p>
+                            ) : (
+                                <CustomerMap latitude={latitude} longitude={longitude} />
+                            )}
                         </div>
                     </div>
                 </div>                      
-                <TableUI products={this.state.products} />  
+                {productsError && <p role="alert" className="text-center">{productsError}</p>}
+                <TableUI products={this.state.products} />
             </div>
         )  }
 }

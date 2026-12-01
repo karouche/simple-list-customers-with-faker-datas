@@ -16,6 +16,42 @@
     margin: 20px auto;  
 }
 
+.customer-list-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.customer-list-actions .form-control {
+  min-width: 0;
+  flex: 1;
+}
+
+.clear-search {
+  padding: 4px 0 !important;
+}
+
+.customer-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.customer-form-section {
+  margin: 24px 0 12px;
+}
+
+@media (max-width: 600px) {
+  .customer-list-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .customer-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 
  .table-shadow {
     box-shadow: 0 8px 6px -6px #868080;
