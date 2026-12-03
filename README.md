@@ -64,6 +64,6 @@ directory. After pushing changes, redeploy the site and check the build log to
 confirm the selected version. Agent Runner execution environments are separate
 from site builds; check the runner environment if its Node.js warning remains.
 
-a demo can be found here : [https://customers-sales-demo.netlify.app/](https://simple-list-customers-with-faker-data.netlify.app/)
-the resources users and products are respectively loaded from [https://json-server-consumers.herokuapp.com/users](https://consumers-data-api.netlify.app/users) and [https://json-server-consumers.herokuapp.com/products](https://consumers-data-api.netlify.app/products)
+a demo can be found [https://customers-sales-demo.netlify.app/](here)
+the resources users and products are respectively loaded from [https://json-server-consumers.herokuapp.com/users](here) and [https://json-server-consumers.herokuapp.com/products](here)
 
